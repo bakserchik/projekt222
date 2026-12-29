@@ -1,0 +1,29 @@
+\ch{Wymagania}
+\subsection{Wymagania funkcjonalne}
+Wymagania z~tab.~\ref{tab:req} opisują czynności pracownika i~wyniki, które można sprawdzić podczas prezentacji. Przykładowe wartości służą do weryfikacji obliczeń.
+
+\begin{obj}
+\tabtitle{Czynności użytkownika i~kryteria odbioru\label{tab:req}}
+\begin{tabularx}{.99\linewidth}{@{}L{1.6cm}L{4.9cm}Y@{}}
+\toprule
+\thead Nr & \textbf{Czynność} & \textbf{Oczekiwane zachowanie aplikacji} \\
+\midrule
+F1 & Przyjęcie dostawy & Można utworzyć partię i~rozpoznać towary, które do niej należą. \\
+F2 & Wycena odzieży & Każdej sztuce można przypisać cenę. Dwie podobne rzeczy mogą kosztować różne kwoty. \\
+F3 & Korekta danych & Można odczytać zapisany wpis, poprawić błędną wartość i~usunąć omyłkowo dodaną, niesprzedaną pozycję. \\
+F4 & Przecena tygodniowa & W~dniu objętym promocją cena uwzględnia obniżkę. Poza promocją obowiązuje cena podstawowa. \\
+F5 & Sprzedaż & Zatwierdzenie sprzedaży rejestruje zapłaconą kwotę i~wyłącza wybraną sztukę z~dalszej sprzedaży. \\
+F6 & Odczyt utargu & Pracownik może odczytać łączną wartość sprzedaży z~wybranego dnia. Dzień bez sprzedaży daje wynik 0,00~zł. \\
+\bottomrule
+\end{tabularx}
+\srcnote
+\end{obj}
+
+\subsection{Wymagania niefunkcjonalne}
+\textbf{Trwałość danych.} Po ponownym uruchomieniu programu pracownik powinien zobaczyć zapisane dostawy i~wyniki sprzedaży. Weryfikacja wymaga zamknięcia aplikacji i~ponownego odczytu tych samych danych.
+
+\textbf{Spójność.} Rejestracja sprzedaży i~zmiana dostępności towaru muszą dawać jeden spójny wynik. Przerwanie zapisu nie powinno prowadzić do sytuacji, w~której naliczono utarg, a~towar wciąż jest dostępny.
+
+\textbf{Dokładność.} Kwoty są prezentowane w~złotych z~dokładnością do grosza. Suma widocznych wartości transakcji powinna być równa kwocie podanej w~raporcie.
+
+\textbf{Czytelność.} Polecenia obsługi sklepu powinny być dostępne w~interfejsie graficznym. Komunikat o~błędzie powinien wskazywać, którą wartość należy poprawić. Po odrzuceniu danych pracownik powinien móc wrócić do edycji.

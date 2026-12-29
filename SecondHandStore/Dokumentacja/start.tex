@@ -1,0 +1,53 @@
+\freech{Wstęp}
+
+W~sklepie z~odzieżą używaną dwie podobne kurtki mogą pochodzić z~różnych dostaw, mieć różne ceny i~trafić do sprzedaży w~innym terminie. Nawet gdy metki wyglądają tak samo, sprzedawca musi rozpoznać konkretną sztukę. Od tego zależy zarówno poprawność wyceny, jak i~zgodność ewidencji ze stanem na wieszaku.
+
+Dodatkową trudność stanowią przeceny. Jeżeli kurtka kosztuje 80,00~zł, a~w~dniu sprzedaży obowiązuje obniżka o~25\%, klient płaci 60,00~zł. Ta druga kwota powinna trafić do raportu utargu. Następnego dnia, po zakończeniu akcji, raport nadal powinien wskazywać 60,00~zł. Przykład pokazuje, dlaczego ewidencja musi odróżniać bieżącą wycenę od kwoty zapłaconej w~chwili sprzedaży.
+
+\subsection*{Cel projektu}
+Celem projektu SecondHandStore jest powiązanie przyjęcia partii odzieży, wyceny, naliczania przeceny oraz rozliczenia sprzedaży. Wspólnym punktem tych czynności jest konkretny towar. Pracownik powinien móc ustalić, skąd pochodzi dana sztuka, czy wciąż można ją sprzedać i~jaki był jej udział w~utargu.
+
+\subsection*{Pytania, na które ma odpowiadać program}
+\begin{enumerate}
+\item Które pozycje z~wybranej dostawy są jeszcze dostępne?
+\item Jaką kwotę ma zapłacić klient po uwzględnieniu reguły obowiązującej w~dniu zakupu?
+\item Które transakcje składają się na utarg z~danego dnia?
+\item Czy po zamknięciu i~ponownym otwarciu aplikacji można odtworzyć wynik sprzedaży?
+\end{enumerate}
+
+\subsection*{Zakres dokumentacji}
+Dokumentacja określa założenia i~wymagania projektu oraz sposób ich sprawdzenia. Jako przykład służy droga jednej sztuki odzieży od dostawy do raportu. Dzięki temu ten sam przypadek można prześledzić w~interfejsie, w~regułach wyceny i~w~danych zapisanych w~bazie.
+
+\subsection*{Kod źródłowy}
+Repozytorium projektu: \url{https://github.com/bakserchik/SecondHandStore}. Dokumentacja opisuje wersję dołączoną do archiwum \emph{73108\_Projekt.zip}. W~katalogu głównym projektu znajduje się plik \emph{SecondHandStore.csproj}, a~w~katalogu \emph{Tests} osobny projekt konsolowy.
+
+\ch{Założenia projektu i~harmonogram}
+\subsection{Problem ewidencji pojedynczych sztuk}
+W~ręcznej ewidencji pracownik może zapisać cenę na metce, oznaczyć sprzedaż w~zeszycie i~dopiero po zamknięciu sklepu podsumować wyniki. Jeżeli pomyli dwa podobne egzemplarze, liczba sprzedanych rzeczy będzie poprawna, ale informacja o~tym, co pozostało w~sklepie, okaże się błędna. Osobne zapisy utrudniają też sprawdzenie, z~której dostawy pochodziła sprzedana rzecz.
+
+Rozwiązanie powinno umożliwiać jednoznaczne wskazanie pozycji i~powiązanie jej z~dostawą. Drugi warunek dotyczy sprzedaży. Po jej zatwierdzeniu ta sama sztuka nie powinna pojawić się ponownie wśród rzeczy dostępnych do zakupu.
+
+\subsection{Zakres i~miara wyniku}
+Podstawową miarą wyniku jest utarg, czyli suma kwot pobranych za sprzedaną odzież. Jeżeli po przecenie pierwsza sztuka kosztowała 60,00~zł, a~druga 30,00~zł, dzienny utarg z~obu transakcji wynosi 90,00~zł. Cena zakupu partii nie pomniejsza tej sumy. Do obliczenia zysku potrzebna byłaby osobna ewidencja kosztów.
+
+\subsection{Harmonogram realizacji prac}
+W~tab.~\ref{tab:plan} rozróżniono daty zapisane w~historii Git i~termin prac nad wersją przekazaną w~archiwum. Wersja bazowa odpowiada rewizji \emph{b349137}. Ostatni wiersz dotyczy planowanej prezentacji.
+
+\begin{obj}
+\tabtitle{Etapy realizacji projektu SecondHandStore\label{tab:plan}}
+\begin{tabularx}{.99\linewidth}{@{}L{3.2cm}L{4.4cm}Y@{}}
+\toprule
+\thead Termin & \textbf{Etap} & \textbf{Rezultat lub cel etapu}\\
+\midrule
+22.12.2026 & Pierwsza wersja w~GitHubie & Formularz towarów, model produktów, schemat SQLite i~wyszukiwanie.\\
+22.12.2026 & Porządkowanie nazw & Zmiany w~nazwach typów, stanie produktu i~tytule okna.\\
+29.12.2026 & Rozbudowa logiki & Poprawiony zapis zmian, obsługa partii i~akcesoriów, przeceny, sprzedaż i~raportowanie.\\
+29.12.2026 & Kontrola wersji do oddania & Kompilacja po rozpakowaniu archiwum, testy na tymczasowych bazach i~dokumentacja w~LaTeX.\\
+Przedostatnie zajęcia & Prezentacja projektu & Pokaz drogi towaru od dostawy do sprzedaży i~kontrola utargu.\\
+\bottomrule
+\end{tabularx}
+\srcnote
+\end{obj}
+
+\subsection{Jednostka ewidencji}
+Jeden wiersz może opisywać pojedynczy egzemplarz lub kilka identycznych sztuk. Dwie kurtki o~różnych cenach otrzymują osobne identyfikatory. Dla trzech sztuk tego samego modelu w~tej samej cenie wystarczy jeden wpis ze stanem równym trzy.

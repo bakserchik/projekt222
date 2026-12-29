@@ -1,0 +1,69 @@
+\freech{Podsumowanie}
+SecondHandStore łączy rejestrację partii z~wyceną i~sprzedażą towaru. W~przykładzie dwóch kurtek o~łącznej cenie regularnej 120,00~zł system zarejestrował utarg 90,00~zł. Po wyłączeniu przeceny i~zmianie danych pierwszej kurtki historyczny wynik pozostał taki sam. Raport korzysta bowiem z~kwoty utrwalonej w~chwili sprzedaży.
+
+Najważniejszy test spójności polegał na wymuszeniu błędu przy zapisie pozycji transakcji. Program zdążył już pomniejszyć zapas i~utworzyć wpis sprzedaży. Po wycofaniu operacji w~bazie nadal znajdowała się jedna dostępna kurtka, a~lista sprzedaży pozostała pusta. Pracownik mógł więc ponowić sprzedaż bez ręcznej korekty zapasu.
+
+\subsection*{Uruchomienie i~przechowywanie danych}
+W~systemie Windows należy rozpakować całe archiwum, otworzyć \emph{SecondHandStore.csproj} w~Visual Studio z~obsługą aplikacji klasycznych .NET i~przywrócić pakiety NuGet. Aplikację można też uruchomić poleceniem \mbox{\emph{dotnet run -{}-project SecondHandStore.csproj}} w~katalogu projektu. Pierwsze uruchomienie tworzy pustą bazę.
+
+Nowa baza znajduje się w~podkatalogu \emph{SecondHandStore} lokalnego katalogu danych użytkownika. Jeśli obok programu znajduje się wcześniejszy plik \emph{secondhand.db}, aplikacja otwiera go w~pierwszej kolejności. Przed zmianą starszego schematu tworzy plik \emph{secondhand.db.bak}. Migracja zachowuje kwoty historyczne i~przelicza je na grosze. W~starych pozycjach bez informacji o~rabacie pole stawki otrzymuje wartość zero.
+
+\subsection*{Ograniczenia i~kierunki rozwoju}
+Jedna operacja sprzedaży dotyczy jednego rodzaju towaru w~wybranej liczbie sztuk. Zakup dwóch różnych pozycji wymaga dwóch potwierdzeń. Naturalnym rozszerzeniem jest koszyk, w~którym wiele pozycji zostanie powiązanych z~jednym nagłówkiem sprzedaży. Obecna relacja między tabelami \emph{Sales} i~\emph{SaleItems} umożliwia takie powiązanie.
+
+Raport przedstawia utarg, bez kosztów dostaw i~rozliczania zwrotów. Program nie wystawia paragonów fiskalnych. W~dalszej kolejności można dodać osobny rejestr zwrotów ze wskazaniem pierwotnej transakcji, daty zwrotu i~liczby sztuk przyjętych z~powrotem do magazynu.
+
+\freech{Wykaz literatury i~źródeł}
+\subsection*{Dokumentacja techniczna}
+\begin{enumerate}[leftmargin=9mm,itemsep=9pt]
+\item Microsoft, \emph{Object-Oriented programming (C\#)}, \url{https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/oop}, 29.12.2026.
+\item Microsoft, \emph{Parameters}, \url{https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/parameters}, 29.12.2026.
+\item Microsoft, \emph{Transactions}, \url{https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/transactions}, 29.12.2026.
+\item Microsoft, \emph{Windows Forms Overview}, \url{https://learn.microsoft.com/en-us/dotnet/desktop/winforms/overview/}, 29.12.2026.
+\item SQLite, \emph{SQLite Foreign Key Support}, \url{https://www.sqlite.org/foreignkeys.html}, 29.12.2026.
+\end{enumerate}
+
+\subsection*{Materiały projektowe}
+\begin{enumerate}[start=6,leftmargin=9mm,itemsep=9pt]
+\item Palchevskyi S., \emph{SecondHandStore. System obsługi sklepu z~odzieżą używaną}, repozytorium projektu, \url{https://github.com/bakserchik/SecondHandStore}, 29.12.2026. Wersja bazowa z~22.12.2026: \href{https://github.com/bakserchik/SecondHandStore/commit/b349137204cfc46449d92249953f4f71ea37b000}{\textit{b349137}}.
+\item \emph{SecondHandStore}, kod aplikacji i~zestaw testów w~archiwum \emph{73108\_Projekt.zip}, wydanie z~29.12.2026.
+\item Wyższa Szkoła Informatyki i~Zarządzania z~siedzibą w~Rzeszowie, \emph{Zarządzenie Rektora nr 94/2026 z~29~września 2026 roku w~sprawie prac dyplomowych i~egzaminów dyplomowych}, załącznik nr~2, s.~24–36, \href{https://wsiz.edu.pl/wp-content/uploads/2026/10/2026_94_ZR-PRACE-I-EGZAMINY-DYPLOMOWE_2026-27.pdf}{\emph{tekst zarządzenia}}, 29.12.2026. Znak uczelni na stronie tytułowej pochodzi ze wzoru na s.~25.
+\end{enumerate}
+
+\subsection*{Narzędzia wykorzystane w~projekcie}
+Przy analizie kodu, przygotowaniu poprawek, opracowaniu testów, redakcji dokumentacji i~tworzeniu schematów wykorzystano narzędzie OpenAI, 2026, ChatGPT, duży model językowy, \url{https://chatgpt.com/}, 29.12.2026. Wyniki w~tab.~\ref{tab:results} pochodzą z~wykonania testów na rozpakowanym projekcie. Dokumentację złożono w~systemie LaTeX.
+
+\freech{Streszczenie}
+{\sz{10}{13}
+\noindent Wyższa Szkoła Informatyki i~Zarządzania z~siedzibą w~Rzeszowie\par
+\noindent Kolegium Informatyki Stosowanej\par
+\vspace{5mm}
+\begin{center}
+\textbf{Streszczenie projektu}\\[3pt]
+\textbf{SecondHandStore. System obsługi sklepu z~odzieżą używaną}
+\end{center}
+\noindent Autor: Stanislav Palchevskyi, nr albumu 73108\par
+\noindent Kierunek: Informatyka\par
+\noindent Słowa kluczowe: odzież używana, ewidencja sprzedaży, SQLite\par
+\vspace{3mm}
+Projekt dotyczy prowadzenia ewidencji odzieży i~akcesoriów w~sklepie z~towarem używanym. Aplikacja napisana w~języku C\# wykorzystuje Windows Forms i~lokalną bazę SQLite. Pracownik przypisuje towary do partii, ustala ceny i~stawki przecen na wybrane dni tygodnia. W~chwili sprzedaży program sprawdza dostępność, pomniejsza zapas i~utrwala kwotę po rabacie. Raport sumuje rzeczywiste wpływy w~zadanym okresie. Testy potwierdziły zachowanie kwot historycznych po zmianie cennika oraz wycofanie zapisów po wymuszonej awarii. Osobnej kontroli na stanowisku z~Windows wymaga obsługa okien programu.
+
+\vspace{12mm}
+\noindent\textcolor{ruleline}{\rule{\linewidth}{.4pt}}\par
+\vspace{9mm}
+\begin{otherlanguage}{english}
+\sz{10}{13}
+\noindent The University of Information Technology and Management in Rzeszów\par
+\noindent Faculty of Applied Information Technology\par
+\vspace{5mm}
+\begin{center}
+\textbf{Project Summary}\\[3pt]
+\textbf{SecondHandStore. A Management System for a Second-Hand Clothing Store}
+\end{center}
+\noindent Author: Stanislav Palchevskyi, student number 73108\par
+\noindent Field of study: Computer Science\par
+\noindent Keywords: second-hand clothing, sales records, SQLite\par
+\vspace{3mm}
+SecondHandStore tracks clothing and accessories in a second-hand store. The application uses C\#, Windows Forms and a local SQLite database. Staff can link items to incoming batches, set prices and schedule discounts by weekday. When a sale is confirmed, the application checks stock, reduces the available quantity and records the amount paid after the discount. The revenue report uses recorded sales within the selected date range. Automated tests confirmed that changes to the price list left historical totals intact and that a failed sale restored the original stock. The graphical interface still requires a manual check on Windows.
+\end{otherlanguage}
+}

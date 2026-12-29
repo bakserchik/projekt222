@@ -1,0 +1,112 @@
+\ch{Budowa programu i~logika wewnętrzna}
+\subsection{Podział odpowiedzialności}
+Kod aplikacji obejmuje 20 klas, wliczając klasy statyczne i~pomijając projekt testowy. Klasa \emph{Program} ustala ustawienia regionalne, otwiera bazę i~uruchamia \emph{MainForm}. Klasa \emph{Ui} tworzy kontrolki, a~\emph{EditorDialog} obsługuje formularze. Dane przechodzą do obiektów dziedziny, takich jak \emph{Product} i~\emph{SaleItem}. Cztery repozytoria odpowiadają za towary, dostawy, przeceny i~sprzedaż. Dzięki temu te same operacje można wywołać w~testach bez otwierania okna.
+
+\subsection{Programowanie obiektowe}
+Rysunek~\ref{fig:products} przedstawia część modelu odpowiadającą za dwa rodzaje towarów. Wspólny interfejs klasy bazowej pozwala przetwarzać je na jednej liście\footnote{Microsoft, \emph{Object-Oriented programming (C\#)}, \url{https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/oop}, 29.12.2026.}.
+
+\begin{obj}
+\figtitle{Klasa bazowa Product i~dwie klasy pochodne\label{fig:products}}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\sz{10}{12},text=ink}]
+\draw[ruleline,fill=mist] (-4,0) rectangle (4,1.96);
+\node[font=\bfseries\itshape\sz{11}{13}] at (0,1.6) {Product (klasa abstrakcyjna)};
+\draw[ruleline] (-4,1.26) -- (4,1.26);
+\node at (0,.93) {Id, Name, Price, Quantity, DeliveryId, Revision};
+\node at (0,.39) {GetProductType(), GetDetails()};
+\foreach \x/\head/\a/\b in {-4/Clothing/{Size, Material, Season}/{M / Wełna / Zima},4/Accessory/Brand/{Marka ABC}} {
+\draw[ruleline,fill=white] (\x-3.4,-1.16) rectangle (\x+3.4,-3.12);
+\draw[ruleline] (\x-3.4,-1.82) -- (\x+3.4,-1.82);
+\node[accent,font=\bfseries\sz{11}{13}] at (\x,-1.48) {\head};
+\node at (\x,-2.15) {\a};
+\node at (\x,-2.72) {Przykład: \b};
+\draw[ink,semithick] (\x,-1.16) |- (0,-.63);
+}
+\draw[ink,semithick,-{Triangle[open,length=2.9mm,width=3.2mm]}] (0,-.63) -- (0,0);
+\end{tikzpicture}
+\srcnote
+\end{obj}
+
+\textbf{Abstrakcja.} Klasa \emph{Product} definiuje cechy wspólne i~wymaga implementacji dwóch metod. Nie można utworzyć ogólnego produktu bez określenia jego typu.
+
+\textbf{Dziedziczenie.} Klasy \emph{Clothing} i~\emph{Accessory} wywołują konstruktor klasy bazowej. Odzież przechowuje dodatkowo materiał i~sezon. Akcesorium przechowuje markę.
+
+\textbf{Polimorfizm.} Metoda \emph{LoadInventory} wywołuje \emph{GetDetails()} na każdym obiekcie listy. Dla kurtki otrzymuje rozmiar, materiał i~sezon, a~dla paska nazwę marki. Typ jest też odtwarzany po ponownym odczycie rekordu z~bazy.
+
+\textbf{Enkapsulacja.} Właściwości ceny i~liczby sztuk udostępniają wyłącznie odczyt. Konstruktor odrzuca wartości ujemne i~niepełne grosze. Zmiana ceny wymaga utworzenia poprawnego obiektu i~zapisania go przez repozytorium.
+
+\ch{Baza danych i~operacje CRUD}
+\subsection{Relacje między danymi}
+W~nowej bazie SQLite program tworzy sześć tabel. Rysunek~\ref{fig:db} pokazuje, jak ustalić dostawcę sprzedanej sztuki. Od pozycji sprzedaży można przejść przez towar i~przypisaną partię do rekordu dostawcy. Towar może też pochodzić z~wcześniejszych zapasów bez numeru partii.
+
+\begin{obj}
+\figtitle{Powiązania tabel w~bazie secondhand.db\label{fig:db}}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\sz{10}{12},text=ink},
+tbl/.style={draw=ruleline,fill=mist,align=center,minimum height=1.35cm,minimum width=4.06cm},
+rel/.style={draw=ink,semithick,-{Stealth[length=2mm]}}]
+\node[tbl] (s) at (0,0) {\textbf{Suppliers}\\Id, Name, Contact};
+\node[tbl] (d) at (5.88,0) {\textbf{Deliveries}\\Id, SupplierId, DeliveryDate};
+\node[tbl] (p) at (11.76,0) {\textbf{Products}\\Id, DeliveryId, PriceGr};
+\node[tbl] (i) at (11.76,-2.65) {\textbf{SaleItems}\\SaleId, ProductId, UnitPriceGr};
+\node[tbl] (a) at (5.88,-2.65) {\textbf{Sales}\\Id, SaleDate, TotalGr};
+\node[tbl,fill=white,dashed] (w) at (0,-2.65) {\textbf{WeeklyDiscounts}\\Weekday, Percentage};
+\draw[rel] (s) -- node[above] {1 : N} (d);
+\draw[rel] (d) -- node[above] {1 : N} (p);
+\draw[rel] (a) -- node[above] {1 : N} (i);
+\draw[rel] (p) -- node[right] {1 : N} (i);
+\end{tikzpicture}
+\srcnote
+\end{obj}
+
+Strzałki wskazują kierunek od rekordu nadrzędnego do powiązanych wpisów. Włączenie obsługi kluczy obcych przy każdym otwarciu połączenia chroni historię sprzedaży\footnote{SQLite, \emph{SQLite Foreign Key Support}, \url{https://www.sqlite.org/foreignkeys.html}, 29.12.2026.}. Tabela \emph{WeeklyDiscounts} jest niezależna. Program wyszukuje w~niej bieżącą stawkę według dnia tygodnia i~kopiuje ją do pozycji sprzedaży.
+
+\subsection{Tworzenie, odczyt, edycja i~usuwanie}
+Klasa \emph{ProductRepository} przekazuje wartości do poleceń SQL jako parametry\footnote{Microsoft, \emph{Parameters}, \url{https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/parameters}, 29.12.2026.}. Dzięki temu nazwa zawierająca apostrof, np. \emph{Pasek O'Brien}, trafia do bazy w~całości.
+
+\begin{obj}
+\tabtitle{Realizacja CRUD dla tabeli Products}
+\begin{tabularx}{.98\linewidth}{@{}L{2.7cm}L{2.7cm}Y@{}}
+\toprule
+\thead Metoda & \textbf{Polecenie SQL} & \textbf{Wynik operacji}\\
+\midrule
+Add & INSERT & Zapisuje towar oraz zwraca jego identyfikator.\\
+GetAll & SELECT & Odtwarza właściwy typ obiektu. Pozwala ograniczyć listę do partii, dostępnych sztuk lub tekstu wyszukiwania.\\
+Update & UPDATE & Sprawdza identyfikator i~wersję wpisu. Po zmianie zwiększa wartość pola Revision.\\
+Delete & DELETE & Usuwa omyłkowy wpis, jeżeli jego wersja jest aktualna i~brakuje powiązanej pozycji sprzedaży.\\
+\bottomrule
+\end{tabularx}
+\srcnote
+\end{obj}
+
+\ch{Wycena, sprzedaż i~raportowanie}
+\subsection{Reguła wyznaczania ceny}
+Przy odczycie cennika program sprawdza dzień tygodnia według lokalnej daty komputera. Brak wpisu odpowiada zerowej przecenie. Klasa \emph{Discount} dopuszcza całkowite wartości od 0 do 100\%. Metoda \emph{Apply} mnoży cenę przez pozostały po rabacie procent i~zaokrągla wynik do grosza. Dokładnie pół grosza zaokrągla w~górę. Dla ceny 0,05~zł i~obniżki o~50\% daje to 0,03~zł za sztukę.
+
+W~obliczeniach używany jest typ \emph{decimal}. Kwoty zapisywane w~SQLite są całkowitymi liczbami groszy. Najpierw obliczana jest cena jednostkowa, potem wartość sprzedanych sztuk. Przykład w~tab.~\ref{tab:discount} dotyczy dwóch osobnych sprzedaży tego samego dnia.
+
+\begin{obj}
+\tabtitle{Obliczenie utargu przy przecenie o~25\%\label{tab:discount}}
+\begin{tabularx}{.94\linewidth}{@{}Yrrrr@{}}
+\toprule
+\thead Towar & \textbf{Cena regularna} & \textbf{Obniżka} & \textbf{Sztuki} & \textbf{Wpływ do kasy}\\
+\midrule
+Kurtka A & 80,00 zł & 20,00 zł & 1 & 60,00 zł\\
+Kurtka B & 40,00 zł & 10,00 zł & 1 & 30,00 zł\\
+\midrule
+\textbf{Razem} & \textbf{120,00 zł} & \textbf{30,00 zł} & \textbf{2} & \textbf{90,00 zł}\\
+\bottomrule
+\end{tabularx}
+\srcnote
+\end{obj}
+
+\subsection{Zatwierdzenie transakcji}
+Metoda \emph{SalesRepository.Sell} rozpoczyna transakcję SQLite. Dzięki temu zmiany można zatwierdzić razem lub wycofać po błędzie\footnote{Microsoft, \emph{Transactions}, \url{https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/transactions}, 29.12.2026.}. Zapis składa się z~czterech kroków.
+
+\begin{enumerate}
+\item Program ponownie odczytuje towar i~rabat. Zmiana wersji, dnia albo stawki wymaga ponownego sprawdzenia ceny przez użytkownika.
+\item Metoda sprawdza liczbę sztuk i~pomniejsza zapas tylko wtedy, gdy pozostała ilość jest wystarczająca.
+\item Do tabeli \emph{Sales} trafiają data i~czas, kwota oraz nazwa klienta lub wartość „Gość”. Pozycja w~\emph{SaleItems} utrwala nazwę towaru, cenę jednostkową, liczbę sztuk i~rabat.
+\item Po poprawnym zapisie obu rekordów program zatwierdza transakcję. Błąd zapisu pozycji wycofuje również zmianę stanu i~nagłówek sprzedaży.
+\end{enumerate}
+
+\subsection{Granice okresu raportowego}
+Raport uwzględnia dzień początkowy i~końcowy. Górną granicą zapytania jest północ po ostatnim wybranym dniu, z~wyłączeniem tej chwili. Program sumuje zapisane kwoty sprzedaży. Późniejsza zmiana ceny lub rabatu nie modyfikuje wcześniejszego utargu.

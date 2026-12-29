@@ -1,0 +1,48 @@
+\ch{Warstwa wizualna i~obsługa programu}
+\subsection{Okno główne}
+Interfejs powstał w~Windows Forms. Korzysta z~kontrolek formularza, tabel danych i~zdarzeń wywoływanych przez użytkownika\footnote{Microsoft, \emph{Windows Forms Overview}, \url{https://learn.microsoft.com/en-us/dotnet/desktop/winforms/overview/}, 29.12.2026.}. W~górnym pasku widać nazwę programu, datę i~dzisiejszy rabat. Poniżej znajdują się cztery zakładki. Rysunek~\ref{fig:window} przedstawia uproszczony układ pierwszej zakładki na przykładzie dwóch kurtek.
+
+\begin{obj}
+\figtitle{Schemat zakładki Towary z~wybranymi kolumnami i~danymi przykładowymi\label{fig:window}}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\sz{10}{12},inner sep=1pt,text=ink}]
+\filldraw[fill=white,draw=ruleline] (0,0) rectangle (16.35,5.8);
+\fill[ink] (0,5) rectangle (16.35,5.8);
+\node[white,anchor=west,font=\bfseries\sz{12}{14}] at (.25,5.4) {SecondHandStore};
+\node[white,anchor=east] at (16.05,5.4) {29.12.2026 \quad Dzisiejszy rabat: 25\%};
+\fill[mist] (0,4.28) rectangle (16.35,5);
+\fill[white] (.18,4.28) rectangle (2.62,4.98);
+\node[accent,font=\bfseries\sz{10}{12}] at (1.4,4.63) {Towary};
+\node at (3.85,4.63) {Dostawy};
+\node at (6.35,4.63) {Przeceny};
+\node at (9.6,4.63) {Sprzedaż i~utarg};
+\draw[ruleline] (.3,3.45) rectangle (4.75,4.05);
+\draw[ruleline] (4.98,3.45) rectangle (9.13,4.05);
+\node[anchor=west] at (.46,3.75) {Nazwa lub kategoria};
+\node[anchor=west] at (5.12,3.75) {Wszystkie dostawy};
+\draw[ruleline] (9.51,3.61) rectangle (9.79,3.89);
+\node[anchor=west] at (9.92,3.75) {Tylko dostępne};
+\node[accent] at (14.52,3.75) {Wyczyść filtry};
+\foreach \a/\b/\txt in {0.30/3.2/+ Dodaj towar,7.6/10/Sprzedaj}{
+\fill[accent] (\a,2.64) rectangle (\b,3.23);
+\node[white] at ({(\a+\b)/2},2.94) {\txt};}
+\node[accent] at (4.34,2.94) {Edytuj};
+\node[ink] at (6.38,2.94) {Usuń};
+\node[accent] at (11.38,2.94) {Odśwież};
+\fill[ink] (.3,1.77) rectangle (16.05,2.39);
+\fill[mist] (.3,1.17) rectangle (16.05,1.77);
+\foreach \x/\a/\b/\c in {.65/ID/1/2,2.65/Nazwa/Kurtka A/Kurtka B,5.65/Typ/Odzież/Odzież,8.4/Cena (zł)/{80,00}/{40,00},11.1/Dziś (zł)/{60,00}/{30,00},13.44/Szt./1/1,15.13/Partia/1/1}{
+\node[white] at (\x,2.08) {\a};
+\node at (\x,1.47) {\b};
+\node at (\x,.87) {\c};}
+\draw[ruleline] (.3,.56) -- (16.05,.56);
+\node[anchor=west] at (.35,.27) {Pozycje: 2 \qquad Sztuki: 2 \qquad Dwuklik otwiera edycję towaru.};
+\end{tikzpicture}
+\srcnote
+\end{obj}
+
+\subsection{Od dostawy do wydania towaru}
+W~zakładce \emph{Dostawy} pracownik podaje dostawcę, datę przyjęcia oraz opcjonalne dane kontaktowe i~notatkę. Wybiera zapisaną partię, a~następnie polecenie \emph{Pokaż towary z~partii}. Formularz nowego towaru przejmuje numer wybranej dostawy. Przy wprowadzaniu odzieży dostępne są rozmiar, materiał i~sezon. Po przełączeniu typu na akcesorium aktywne staje się pole marki.
+
+W~zakładce \emph{Przeceny} przy każdym dniu tygodnia widać cenę przykładowego towaru za 80,00~zł. Pracownik może od razu sprawdzić, jak wpisany procent wpłynie na wycenę. Stawka zerowa wyłącza promocję. W~tabeli towarów kolumny \emph{Cena (zł)} i~\emph{Dziś (zł)} pokazują obie kwoty obok siebie.
+
+Po wybraniu \emph{Sprzedaj} użytkownik ustala liczbę sztuk i~sprawdza kwotę do zapłaty. Dopiero polecenie \emph{Potwierdź sprzedaż} uruchamia zapis. Dla zerowego stanu przycisk sprzedaży jest nieaktywny. Zakładka \emph{Sprzedaż i~utarg} zawiera daty graniczne, łączny utarg, liczbę transakcji i~listę sprzedaży.

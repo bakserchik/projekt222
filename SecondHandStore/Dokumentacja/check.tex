@@ -1,0 +1,28 @@
+\ch{Weryfikacja działania}
+\subsection{Sposób przeprowadzenia testów}
+Dnia 29.12.2026 rozpakowano archiwum do pustego katalogu i~skompilowano oba projekty w~konfiguracji Release za pomocą .NET SDK 8.0.428. Kompilacja aplikacji dla \emph{net8.0-windows} i~programu testowego dla \emph{net8.0} zakończyła się bez błędów i~ostrzeżeń. W~systemie Linux uruchomiono testy modeli i~repozytoriów. Projekt testowy korzysta z~tych samych plików źródłowych co aplikacja, z~pominięciem interfejsu graficznego.
+
+Testy tworzą odrębne bazy w~katalogu tymczasowym. Stała data dostarczona przez klasę \emph{TestClock} pozwala sprawdzić działanie zniżki niezależnie od dnia uruchomienia. Cały zestaw uruchamia się z~katalogu projektu poleceniem \mbox{\emph{dotnet run -{}-project Tests/StoreTests.csproj -c Release}}.
+
+\subsection{Wyniki testów automatycznych}
+Wszystkie 30 sprawdzeń zakończyło się powodzeniem. Numery w~tab.~\ref{tab:results} odpowiadają kolejności komunikatów w~konsoli. W~próbach błędnych danych warunkiem powodzenia było zgłoszenie oczekiwanego wyjątku.
+
+\begin{obj}
+\tabtitle{Wyniki kontroli logiki i~zapisu danych\label{tab:results}}
+\begin{tabularx}{.99\linewidth}{@{}L{1.75cm}L{4cm}YL{1.46cm}@{}}
+\toprule
+\thead Numery & \textbf{Zakres} & \textbf{Zaobserwowany wynik} & \textbf{Zaliczone}\\
+\midrule
+1–6 & Inicjalizacja i~walidacja & Pusta baza zwróciła zero. Odrzucono m.in. ujemną cenę i~przyszłą datę dostawy. & 6/6\\
+7–11 & Partia i~operacje CRUD & Odczytano dwa typy towaru, zmieniono markę i~usunięto wpis testowy. & 5/5\\
+12–14 & Wycena & Cena 80,00~zł spadła do 60,00~zł. Zaokrąglenie połowy grosza dało oczekiwany wynik. & 3/3\\
+15–18 & Błędy zapisu & Odrzucono błędne ilości. Po awarii nie ubyło towaru i~nie powstała sprzedaż. & 4/4\\
+19–24 & Sprzedaż i~spójność & Zablokowano ponowną sprzedaż oraz zapis nieaktualnej wersji. Dwie kurtki dały 90,00~zł. & 6/6\\
+25–30 & Historia i~migracja & Zachowano kwotę po zmianie ceny, zweryfikowano zakres dat, klucze obce i~kopię starszej bazy. & 6/6\\
+\bottomrule
+\end{tabularx}
+\srcnote
+\end{obj}
+
+\subsection{Kontrola ręczna w~Windows}
+Testy konsolowe nie obejmują układu okien i~obsługi przycisków. Do sprawdzenia w~Windows pozostają przejście przez cztery zakładki, edycja obu typów towaru, anulowanie formularza sprzedaży oraz odczyt raportu po ponownym uruchomieniu programu.

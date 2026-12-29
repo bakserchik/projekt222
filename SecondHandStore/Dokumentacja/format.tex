@@ -1,0 +1,66 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,margin=2cm,footskip=1.05cm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFileExists{times.ttf}{\setmainfont{times.ttf}[BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]}{\IfFontExistsTF{Liberation Serif}{\setmainfont{Liberation Serif}}{\setmainfont{TeX Gyre Termes}}}}
+\usepackage[english,polish]{babel}
+\usepackage{indentfirst,graphicx,booktabs,tabularx,ragged2e,enumitem,titlesec}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{xurl,fix-cm}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={SecondHandStore. System obsługi sklepu z odzieżą używaną},pdfauthor={Stanislav Palchevskyi},pdflang=pl-PL}
+\urlstyle{same}
+\definecolor{ink}{HTML}{233846}
+\definecolor{accent}{HTML}{006058}
+\definecolor{mist}{HTML}{E9F2F1}
+\definecolor{ruleline}{HTML}{9AAFAF}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\tabcolsep}{6pt}
+\setlist{nosep,leftmargin=1.05cm,topsep=4pt,itemsep=3pt}
+\pagestyle{plain}
+\widowpenalty=10000 \clubpenalty=10000
+\renewcommand{\normalsize}{\fontsize{12bp}{16.6bp}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{10bp}{12bp}\selectfont}
+\normalsize
+\titleformat{\section}{\bfseries\fontsize{14bp}{17bp}\selectfont}{\thesection.}{.6em}{}
+\titleformat{\subsection}{\bfseries\fontsize{12bp}{16bp}\selectfont}{\thesubsection.}{.6em}{}
+\titlespacing{\section}{0pt}{0pt}{14pt}
+\titlespacing{\subsection}{0pt}{13pt}{5pt}
+\setcounter{tocdepth}{2}
+\newcommand{\ch}[1]{\clearpage\section{#1}}
+\newcommand{\freech}[1]{\clearpage\phantomsection\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\sz}[2]{\fontsize{#1bp}{#2bp}\selectfont}
+\newcommand{\webref}[2]{\footnote{#1, \url{#2}, 29.12.2026.}}
+\newcommand{\term}[1]{\textit{#1}}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\tabtitle}[1]{\refstepcounter{table}Tab. \thetable. #1\par\vspace{5pt}}
+\newcommand{\figtitle}[1]{\refstepcounter{figure}Rys. \thefigure. #1\par\vspace{5pt}}
+\newcommand{\srcnote}{\par\vspace{4pt}\sz{10}{12}Źródło: opracowanie własne z~wykorzystaniem: OpenAI, 2026, ChatGPT, LLM, \url{https://chatgpt.com/}, 29.12.2026.\par}
+\newenvironment{obj}{\par\vspace{10pt}\noindent\begin{minipage}{\linewidth}\centering\sz{10}{12}\renewcommand{\arraystretch}{1.35}}{\end{minipage}\par\vspace{9pt}}
+\newcommand{\thead}{\rowcolor{mist}\bfseries}
+\newcommand{\cover}{
+\thispagestyle{empty}
+\noindent\includegraphics[width=11cm,trim={24bp 20bp 21bp 24bp},clip]{logo.jpg}\par
+\begin{center}
+\vspace{10mm}
+{\bfseries\sz{16}{21}KOLEGIUM INFORMATYKI STOSOWANEJ\par}
+\vspace{7mm}
+{\bfseries\sz{16}{21}Kierunek: INFORMATYKA\par}
+\vspace{24mm}
+{\sz{14}{18}Stanislav Palchevskyi\par Nr albumu studenta: 73108\par}
+\vspace{11mm}
+{\bfseries\itshape\sz{20}{26}SecondHandStore\par System obsługi sklepu z~odzieżą używaną\par}
+\vspace{26mm}
+{\bfseries\sz{18}{22}DOKUMENTACJA PROJEKTU\par}
+\vspace{4mm}
+{\sz{14}{18}Programowanie obiektowe w~języku C\#\par}
+\vfill
+{\bfseries\sz{14}{18}Rzeszów 2026\par}
+\vspace{5mm}
+\end{center}
+\clearpage
+\tableofcontents}
